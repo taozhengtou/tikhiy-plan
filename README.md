@@ -1,14 +1,52 @@
-# Список задач — Тихий план
+# Тихий план — список задач
 
-React / Express / tRPC / Drizzle starter, adapted from the Sandbox web-db-user template.
+Простой русскоязычный To-Do List с адаптивным интерфейсом в спокойной зелёно-кремовой палитре. Приложение работает без регистрации, сервера и базы данных: задачи сохраняются в браузере через `localStorage`.
 
-- `pnpm dev`: development server; honors `PORT` (default 3000).
-- `pnpm build` / `pnpm start`: build and serve `dist/index.js` and `dist/public/`.
-- `pnpm db:migrate`: apply checked-in migrations. `pnpm db:push`: generate and apply new schema changes.
-- `pnpm check` / `pnpm test`: types and application tests.
+## Возможности
 
-Start with the Webdev skill's default-template guide. Platform login, storage, payments and service contracts live in its shared references; read the relevant capability before extending its helper.
+Можно добавлять задачи кнопкой или клавишей Enter, отмечать их выполненными, возвращать в активные и удалять. Есть фильтры, счётчики, индикатор прогресса, удаление всех выполненных задач и отмена удаления. Пустые задачи не добавляются, максимальная длина текста — 500 символов.
 
-`server/_core/publicConfig.ts` exposes only named public runtime values. Private keys stay server-side. The platform serves managed `/manus-storage/` assets; the application does not register a second proxy.
+После обновления страницы список и статусы восстанавливаются. При первом открытии появляются пять задач-примеров; их можно изменить, выполнив или удалив, и заменить своими. После удаления всех задач список остаётся пустым при следующем открытии.
 
-Platform configuration is readable and editable through `webdev.config`. Default settings are initial values, not enforced constraints. The agent may modify the files, commands and configuration or follow the flexible guide for another stack.
+## Локальный запуск
+
+Потребуются Node.js 22.12+ и pnpm 10.18.0. Установить нужную версию pnpm можно командой `npm install -g pnpm@10.18.0`.
+
+```bash
+pnpm install --frozen-lockfile
+pnpm dev:static
+```
+
+Откройте `http://localhost:3000`. Переменная `PORT` позволяет выбрать другой порт.
+
+## Проверки и сборка
+
+```bash
+# Проверка TypeScript
+pnpm check
+
+# Тесты логики списка задач
+pnpm exec vitest run client/src/lib/tasks.test.ts
+
+# Производственная статическая сборка
+pnpm build:static
+```
+
+Готовые файлы находятся в `dist/public`. Их можно разместить на статическом хостинге. Для неизвестных клиентских адресов настройте fallback на `index.html`.
+
+## Структура
+
+| Путь | Назначение |
+| --- | --- |
+| `client/src/pages/Home.tsx` | Интерфейс, состояние задач и работа с localStorage |
+| `client/src/lib/tasks.ts` | Добавление, выполнение, удаление, фильтрация и валидация задач |
+| `client/src/lib/tasks.test.ts` | Автоматические тесты логики и восстановления данных |
+| `client/src/index.css` | Оформление и адаптивные состояния |
+| `client/public/` | Иконка и манифест маршрутов |
+| `client/src/App.tsx` | Клиентская маршрутизация и общие компоненты |
+
+Проект использует React 19, TypeScript, Vite, Tailwind CSS, Lucide и Sonner. Папки `server/`, `drizzle/` и вспомогательные серверные файлы остались от исходного шаблона Manus; для этого приложения они не требуются и не используются при статическом запуске и сборке.
+
+## Хранение данных
+
+Ключ хранилища: `tikhiy-plan.tasks.v1`. Задачи принадлежат текущему браузеру и адресу сайта: между устройствами и разными адресами они не синхронизируются. Очистка данных сайта удаляет список. Если браузер запрещает localStorage или оно заполнено, приложение показывает предупреждение, а задачи остаются доступны в текущей вкладке. Google Fonts используется для загрузки шрифтов; при отсутствии сети браузер применяет системные шрифты.
